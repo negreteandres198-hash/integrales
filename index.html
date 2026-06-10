@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Integrales Directas</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#111;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.contenedor{
+    width:100%;
+    max-width:1100px;
+    background:#1c1c1c;
+    border:2px solid white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 0 20px rgba(255,255,255,.15);
+}
+
+h1{
+    text-align:center;
+    font-size:40px;
+    margin-bottom:10px;
+}
+
+.autor{
+    text-align:center;
+    color:#ccc;
+    margin-bottom:20px;
+}
+
+.entrada-container{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.integral-simbolo{
+    font-size:90px;
+    font-family:"Cambria Math","Times New Roman",serif;
+}
+
+input{
+    flex:1;
+    padding:15px;
+    font-size:24px;
+    border-radius:12px;
+    border:2px solid white;
+    background:black;
+    color:white;
+}
+
+.botones{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+button{
+    background:black;
+    color:white;
+    border:2px solid white;
+    border-radius:10px;
+    padding:12px;
+    font-size:18px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:white;
+    color:black;
+}
+
+.teclado{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+}
+
+.teclado button{
+    height:60px;
+}
+
+#resultado{
+    margin-top:25px;
+    background:black;
+    border:2px solid white;
+    border-radius:15px;
+    padding:25px;
+    min-height:140px;
+}
+
+.formula{
+    font-size:30px;
+    text-align:center;
+    font-family:"Cambria Math","Times New Roman",serif;
+    line-height:1.8;
+}
+
+.fraccion{
+    display:inline-block;
+    text-align:center;
+    vertical-align:middle;
+}
+
+.fraccion .arriba{
+    display:block;
+    border-bottom:2px solid white;
+    padding:0 10px;
+}
+
+.fraccion .abajo{
+    display:block;
+}
+
+@media(max-width:700px){
+
+.teclado{
+    grid-template-columns:repeat(3,1fr);
+}
+
+.integral-simbolo{
+    font-size:60px;
+}
+
+.formula{
+    font-size:22px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1>∫ Calculadora de Integrales Directas</h1>
+
+<p class="autor">
+Hecho por Andrés Negrete Grimaldo 6-B
+</p>
+
+<div class="entrada-container">
+
+<div class="integral-simbolo">
+∫
+</div>
+
+<input
+type="text"
+id="funcion"
+placeholder="Ejemplo: 3x^2 + 5x - 8 + sen(x)"
+>
+
+</div>
+
+<div class="botones">
+<button onclick="integrar()">Integrar</button>
+<button onclick="limpiar()">Limpiar</button>
+</div>
+
+<div class="teclado">
+
+<button onclick="agregar('x')">x</button>
+<button onclick="agregar('^')">^</button>
+<button onclick="agregar('+')">+</button>
+<button onclick="agregar('-')">−</button>
+<button onclick="agregar('/')">/</button>
+
+<button onclick="agregar('sen(x)')">sen</button>
+<button onclick="agregar('cos(x)')">cos</button>
+<button onclick="agregar('tan(x)')">tan</button>
+<button onclick="agregar('e^x')">e^x</button>
+<button onclick="agregar('1/x')">1/x</button>
+
+<button onclick="agregar('1')">1</button>
+<button onclick="agregar('2')">2</button>
+<button onclick="agregar('3')">3</button>
+<button onclick="agregar('4')">4</button>
+<button onclick="agregar('5')">5</button>
+
+<button onclick="agregar('6')">6</button>
+<button onclick="agregar('7')">7</button>
+<button onclick="agregar('8')">8</button>
+<button onclick="agregar('9')">9</button>
+<button onclick="agregar('0')">0</button>
+
+</div>
+
+<div id="resultado">
+<div class="formula">
+∫ f(x) dx
+</div>
+</div>
+
+</div>
+
+<script>
+
+function agregar(valor){
+    document.getElementById("funcion").value += valor;
+}
+
+function limpiar(){
+    document.getElementById("funcion").value="";
+    document.getElementById("resultado").innerHTML=
+    '<div class="formula">∫ f(x) dx</div>';
+}
+
+function integrar(){
+
+    let expr =
+    document.getElementById("funcion").value.trim();
+
+    if(expr===""){
+        return;
+    }
+
+    expr = expr.replace(/-/g,'+-');
+
+    let terminos =
+    expr.split('+')
+    .filter(t => t.trim()!="");
+
+    let resultado=[];
+
+    terminos.forEach(t=>{
+
+        t=t.trim();
+
+        let potencia =
+        t.match(/^([+-]?\d*)x\^(\d+)$/);
+
+        if(potencia){
+
+            let a = potencia[1];
+
+            if(a==="" || a==="+") a=1;
+            if(a==="-" ) a=-1;
+
+            a=parseFloat(a);
+
+            let n=parseInt(potencia[2]);
+
+            let nuevoExp=n+1;
+
+            resultado.push(
+            `<span class="fraccion">
+                <span class="arriba">${a}x<sup>${nuevoExp}</sup></span>
+                <span class="abajo">${nuevoExp}</span>
+            </span>`
+            );
+
+            return;
+        }
+
+        let lineal =
+        t.match(/^([+-]?\d*)x$/);
+
+        if(lineal){
+
+            let a=lineal[1];
+
+            if(a==="" || a==="+") a=1;
+            if(a==="-" ) a=-1;
+
+            resultado.push(
+            `<span class="fraccion">
+                <span class="arriba">${a}x<sup>2</sup></span>
+                <span class="abajo">2</span>
+            </span>`
+            );
+
+            return;
+        }
+
+        if(t==="sen(x)"){
+            resultado.push("-cos(x)");
+            return;
+        }
+
+        if(t==="cos(x)"){
+            resultado.push("sen(x)");
+            return;
+        }
+
+        if(t==="tan(x)"){
+            resultado.push("-ln|cos(x)|");
+            return;
+        }
+
+        if(t==="e^x"){
+            resultado.push("e<sup>x</sup>");
+            return;
+        }
+
+        if(t==="1/x"){
+            resultado.push("ln|x|");
+            return;
+        }
+
+        let sen =
+        t.match(/^([+-]?\d+)sen\(x\)$/);
+
+        if(sen){
+            resultado.push(`${sen[1]}(-cos(x))`);
+            return;
+        }
+
+        let cos =
+        t.match(/^([+-]?\d+)cos\(x\)$/);
+
+        if(cos){
+            resultado.push(`${cos[1]}sen(x)`);
+            return;
+        }
+
+        if(!isNaN(t)){
+            resultado.push(`${t}x`);
+            return;
+        }
+
+        resultado.push(`<span style="color:red">No reconocido: ${t}</span>`);
+
+    });
+
+    document.getElementById("resultado").innerHTML =
+    `
+    <div class="formula">
+    ∫(${expr.replace(/\+\-/g,'-')})dx =
+    <br><br>
+    ${resultado.join(' + ')}
+    + C
+    </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
+
+
